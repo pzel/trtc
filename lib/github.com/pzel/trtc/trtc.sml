@@ -1,16 +1,18 @@
 type tuple = {x:real, y: real, z: real, w: real}
+type vec = tuple
+type point = tuple
 
 fun tuple(x,y,z,w) = {x=x,y=y,z=z,w=w}
 fun point(x,y,z)   = {x=x,y=y,z=z,w=1.0}
 fun vec(x,y,z)     = {x=x,y=y,z=z,w=0.0}
 
-fun add ({x=x1,y=y1,z=z1,w=w1}: tuple,
-         {x=x2,y=y2,z=z2,w=w2}: tuple) : tuple =
-    tuple(x1+x2, y1+y2, z1+z2, w1+w2)
+fun add ({x=ax,y=ay,z=az,w=aw}: tuple,
+         {x=bx,y=by,z=bz,w=bw}: tuple) : tuple =
+    tuple(ax+bx, ay+by, az+bz, aw+bw)
 
-fun sub ({x=x1,y=y1,z=z1,w=w1}: tuple,
-         {x=x2,y=y2,z=z2,w=w2}: tuple) : tuple =
-    tuple(x1-x2, y1-y2, z1-z2, w1-w2)
+fun sub ({x=ax,y=ay,z=az,w=aw}: tuple,
+         {x=bx,y=by,z=bz,w=bw}: tuple) : tuple =
+    tuple(ax-bx, ay-by, az-bz, aw-bw)
 
 fun neg ({x,y,z,w}: tuple) : tuple =
     tuple(~x, ~y, ~z, ~w)
@@ -28,13 +30,20 @@ fun mag ({x,y,z,w}: tuple) : real =
     let val sq = Math.pow /> 2.0
     in Math.sqrt(sq x + sq y + sq z + sq w) end
 
-fun norm (t as {x,y,z,w}: tuple) : tuple =
+fun normalize (t as {x,y,z,w}: tuple) : tuple =
     let val m = 1.0 / mag t
     in tuple(x * m, y * m, z * m, w * m) end
 
-fun dot ({x=x1,y=y1,z=z1,w=w1}: tuple,
-         {x=x2,y=y2,z=z2,w=w2}: tuple) : real =
-    x1 * x2 + y1 * y2 + z1 * z2 + w1 * w2
+fun dot ({x=ax,y=ay,z=az,w=aw}: tuple,
+         {x=bx,y=by,z=bz,w=bw}: tuple) : real =
+    ax * bx + ay * by + az * bz + aw * bw
+
+fun xprod ({x=ax,y=ay,z=az,...}: tuple,
+           {x=bx,y=by,z=bz,...}: tuple) : tuple =
+    vec(ay * bz - az * by,
+        az * bx - ax * bz,
+        ax * by - ay * bx)
+
 
 fun tupleEq (t: tuple, u: tuple) : bool =
     Real.==(#x t,# x u) andalso

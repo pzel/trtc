@@ -7,6 +7,9 @@ ifeq ($(MLCOMP), polymlb)
 MLCOMP_FLAGS=-ann "ignoreFiles call-main.sml"
 endif
 
+C = $(MLCOMP) $(MLCOMP_FLAGS) $(MLB_PATH)
+
+
 .PHONY: all
 all:	 test
 
@@ -18,6 +21,9 @@ clean:
 test: bin/test
 	./$<
 
+bin/chapter1: $(shell find $(LIBDIR))
+	@$(C) -output $@ $(LIBDIR)/chapter1.mlb
+
 bin/test: $(shell find $(LIBDIR))
-	@$(MLCOMP) $(MLCOMP_FLAGS) $(MLB_PATH) -output $@ $(LIBDIR)/test/test.mlb
+	@$(C) -output $@ $(LIBDIR)/test/test.mlb
 

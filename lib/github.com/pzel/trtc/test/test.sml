@@ -53,11 +53,11 @@ val tuplesTests = [
     fn()=> mag(vec(0.0, 0.0, 1.0))
            =~= 1.0)
  ,It"normalizing vector 1"(
-    fn()=> norm(vec(0.0, 0.0, 4.0))
+    fn()=> normalize(vec(0.0, 0.0, 4.0))
            =@= vec(0.0, 0.0, 1.0))
 
  ,It"normalizing vector 2"(
-    fn()=> norm(vec(1.0, 2.0, 3.0))
+    fn()=> normalize(vec(1.0, 2.0, 3.0))
            =@= vec(1.0/Math.sqrt(14.0),
                    2.0/Math.sqrt(14.0),
                    3.0/Math.sqrt(14.0)))
@@ -66,9 +66,20 @@ val tuplesTests = [
     fn()=> let val v1 = vec(1.0, 2.0, 3.0)
                val v2 = vec(2.0, 3.0, 4.0)
            in dot(v1, v2) =~= 20.0 end)
+ ,It"does cross product"(
+    fn()=> let val a = vec(1.0, 2.0, 3.0)
+               val b = vec(2.0, 3.0, 4.0)
+               val xab = xprod(a,b)
+           in xab =@= vec(~1.0, 2.0, ~1.0)
+           end)
 
+ ,It"does cross product 2"(
+    fn()=> let val a = vec(1.0, 2.0, 3.0)
+               val b = vec(2.0, 3.0, 4.0)
+               val xba = xprod(b,a)
+           in xba =@= vec(1.0, ~2.0, 1.0)
+           end)
 ]
-
 
 fun main () =
 	runTestsWith tuplesTests (CommandLine.arguments())
