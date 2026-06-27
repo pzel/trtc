@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+$(SMLPKG)/github.com/pzel/assert/assert.mlb
+$(SMLPKG)/github.com/pzel/sml-prelude/prelude.mlb
+../trtc.mlb
+test.sml
+call-main.sml

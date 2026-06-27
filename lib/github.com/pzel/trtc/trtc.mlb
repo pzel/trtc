@@ -1,0 +1,3 @@
+$(SML_LIB)/basis/basis.mlb
+$(SMLPKG)/github.com/pzel/sml-prelude/prelude.mlb
+trtc.sml
