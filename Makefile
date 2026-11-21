@@ -11,7 +11,7 @@ C = $(MLCOMP) $(MLCOMP_FLAGS) $(MLB_PATH)
 
 
 .PHONY: all
-all:	 test
+all:	 test bin/chapter1 bin/chapter2
 
 .PHONY: clean
 clean:
@@ -23,6 +23,9 @@ test: bin/test
 
 bin/chapter1: $(shell find $(LIBDIR))
 	@$(C) -output $@ $(LIBDIR)/chapter1.mlb
+
+bin/chapter2: $(shell find $(LIBDIR))
+	@$(C) -output $@ $(LIBDIR)/chapter2.mlb
 
 bin/test: $(shell find $(LIBDIR))
 	@$(C) -output $@ $(LIBDIR)/test/test.mlb

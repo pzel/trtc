@@ -44,7 +44,6 @@ fun xprod ({x=ax,y=ay,z=az,...}: tuple,
         az * bx - ax * bz,
         ax * by - ay * bx)
 
-
 fun tupleEq (t: tuple, u: tuple) : bool =
     Real.==(#x t,# x u) andalso
     Real.==(#y t,# y u) andalso
@@ -58,3 +57,97 @@ fun tupleToString ({x,y,z,w}: tuple) =
 
 fun isVector ({w, ...}:tuple) = Real.==(w,0.0)
 fun isPoint ({w, ...}:tuple) = Real.==(w,1.0)
+
+type color = {r:real, g: real, b: real}
+fun color(r,g,b) = {r=r,g=g,b=b}
+
+fun colorAdd (c1: color, c2: color) : color =
+  color(#r c1 + #r c2
+       ,#g c1 + #g c2
+       ,#b c1 + #b c2)
+
+fun colorSub (c1: color, c2: color) : color =
+  color(#r c1 - #r c2
+       ,#g c1 - #g c2
+       ,#b c1 - #b c2)
+
+fun colorMul (c1: color, c2: color) : color =
+  color(#r c1 * #r c2
+       ,#g c1 * #g c2
+       ,#b c1 * #b c2)
+
+fun colorEq (t: color, u: color) : bool =
+  let val s = Real.toString in
+    (s \> #r t) = (s \> #r u) andalso
+    (s \> #g t) = (s \> #g u) andalso
+    (s \> #b t) = (s \> #b u) end
+
+fun colorToString ({r,g,b}: color) =
+    let val s = Real.toString
+    in "("^ s r ^", "^ s g ^", " ^s b ^")"
+    end
+
+fun colorToPPM ({r,g,b} : color) : string  =
+  let fun r2s r = Real.max(0.0, Real.min(255.0, r * 255.0))
+                  >| Real.round
+                  >| Int.toString
+  in r2s r ^" "^ r2s g ^" "^ r2s b
+  end
+
+type canvas = color Array2.array
+
+fun canvas (width: int, height: int) : canvas =
+  Array2.array(height, width, color(0.0, 0.0, 0.0))
+
+val width = Array2.nCols
+val height = Array2.nRows
+
+fun writePixel (canvas: canvas, x: int, y: int, c: color) : canvas =
+  (Array2.update(canvas, y, x, c)
+   handle Subscript => ( TextIO.output(TextIO.stdErr,
+                                       "writePixel out of bounds: "
+                                       ^ PolyML.makestring (x,y) ^ "\n")
+                       ; TextIO.flushOut TextIO.stdErr)
+  ; canvas)
+
+fun pixelAt (canvas: canvas, x: int, y: int) : color =
+  Array2.sub(canvas, y, x);
+
+fun v2l v = Vector.foldr op:: [] v
+
+fun split n l = let
+  fun split0 0 l acc = (rev acc, l)
+    | split0 n [] acc = (rev acc, [])
+    | split0 n (x::xs) acc = split0 (n-1) xs (x::acc)
+in split0 n l [] end;
+
+fun chunksOf n [] = []
+  | chunksOf n l = let val (bef,aft) = split n l
+                   in bef :: chunksOf n aft end;
+
+fun toPPM (canvas: canvas) : string list =
+  let val i2s = Int.toString
+      fun r i = Array2.row (canvas, i)
+      val rows = List.tabulate(height canvas, r)
+      val header = ["P3",
+                    (i2s \> width canvas)
+                    ^ " " ^ (i2s \> height canvas),
+                    "255"]
+      fun rowToS v =
+        v2l v
+        >| (map colorToPPM)
+        >| (chunksOf 5)
+        >| map (String.concatWith " ")
+        >| String.concatWith "\n"
+      val lines = map rowToS rows
+  in
+    header @ lines
+  end
+
+fun writePPM (ppm: string list) : unit =
+  let open TextIO
+      val out = openOut "output.ppm"
+      fun write s = (output(out, s) ; output(out, "\n"))
+      val _ = List.app write ppm
+      val _ = closeOut out
+  in () end
