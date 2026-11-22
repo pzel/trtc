@@ -17,16 +17,20 @@ all:	 test bin/chapter1 bin/chapter2
 clean:
 	-@rm -f bin/*
 
+
 .PHONY: test
 test: bin/test
 	./$<
 
-bin/chapter1: $(shell find $(LIBDIR))
+bin:
+	mkdir -p $@
+
+bin/chapter1: $(shell find $(LIBDIR)) bin
 	@$(C) -output $@ $(LIBDIR)/chapter1.mlb
 
-bin/chapter2: $(shell find $(LIBDIR))
+bin/chapter2: $(shell find $(LIBDIR)) bin
 	@$(C) -output $@ $(LIBDIR)/chapter2.mlb
 
-bin/test: $(shell find $(LIBDIR))
+bin/test: $(shell find $(LIBDIR)) bin
 	@$(C) -output $@ $(LIBDIR)/test/test.mlb
 
