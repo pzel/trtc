@@ -1,6 +1,9 @@
 fun printErr s = ( TextIO.output(TextIO.stdErr, s^"\n")
                  ; TextIO.flushOut TextIO.stdErr)
 
+val i2s = Int.toString;
+val EPSILON = 0.000001;
+
 type tuple = {x:real, y: real, z: real, w: real}
 type vec = tuple
 type point = tuple
@@ -96,6 +99,44 @@ fun colorToPPM ({r,g,b} : color) : string  =
                   >| Int.toString
   in r2s r ^" "^ r2s g ^" "^ r2s b
   end
+
+
+type matrix = real Array2.array
+
+val matrix = Array2.fromList;
+
+fun get (m: matrix) (row, col) = Array2.sub(m, row, col);
+
+fun matrixEq (m: matrix, n: matrix) =
+  Array2.foldi
+    Array2.RowMajor
+    (fn (r,c,el,acc) => acc andalso abs(Array2.sub(n, r,c) - el) < EPSILON)
+    true
+    {base=m, col=0, row=0, ncols=NONE, nrows=NONE};
+
+fun mmul (a: matrix, b: matrix) : matrix =
+  let val m = get a
+      val n = get b
+      val rows = Array2.nRows b
+      fun idxs 2 = [0,1]
+         |idxs 3 = [0,1,2]
+         |idxs 4 = [0,1,2,3]
+         |idxs n = raise Fail ("MMUL SIZE: "^i2s n)
+      fun c (row,col) = foldl (fn(i,s)=>s+m(row,i)*n(i,col)) 0.0 (idxs rows)
+  in
+    Array2.tabulate Array2.RowMajor
+                    (rows, Array2.nCols b, c)
+  end
+
+fun mvmul (m1: matrix, v: tuple) : tuple = let
+  val  m2 = matrix[[#x v]
+                  ,[#y v]
+                  ,[#z v]
+                  ,[#w v]]
+  val res = mmul(m1, m2)
+  val r = get res
+in tuple(r (0,0), r (1,0), r (2,0), r (3,0)) end
+
 
 type canvas = color Array2.array
 

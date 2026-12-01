@@ -20,7 +20,8 @@ clean:
 
 .PHONY: test
 test: bin/test
-	./$<
+	@if [ -n "$$f" ] ; then ./$< --filter "$$f"; \
+	else ./$< ; fi
 
 bin:
 	mkdir -p $@

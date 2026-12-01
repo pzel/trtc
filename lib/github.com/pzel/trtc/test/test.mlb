@@ -6,4 +6,5 @@ testCommon.sml
 tupleTests.sml
 colorTests.sml
 canvasTests.sml
+matrixTests.sml
 test.sml
