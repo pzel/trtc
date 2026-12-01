@@ -1,3 +1,6 @@
+fun printErr s = ( TextIO.output(TextIO.stdErr, s^"\n")
+                 ; TextIO.flushOut TextIO.stdErr)
+
 type tuple = {x:real, y: real, z: real, w: real}
 type vec = tuple
 type point = tuple
@@ -8,52 +11,52 @@ fun vec(x,y,z)     = {x=x,y=y,z=z,w=0.0}
 
 fun add ({x=ax,y=ay,z=az,w=aw}: tuple,
          {x=bx,y=by,z=bz,w=bw}: tuple) : tuple =
-    tuple(ax+bx, ay+by, az+bz, aw+bw)
+  tuple(ax+bx, ay+by, az+bz, aw+bw)
 
 fun sub ({x=ax,y=ay,z=az,w=aw}: tuple,
          {x=bx,y=by,z=bz,w=bw}: tuple) : tuple =
-    tuple(ax-bx, ay-by, az-bz, aw-bw)
+  tuple(ax-bx, ay-by, az-bz, aw-bw)
 
 fun neg ({x,y,z,w}: tuple) : tuple =
-    tuple(~x, ~y, ~z, ~w)
+  tuple(~x, ~y, ~z, ~w)
 
 fun scale ({x,y,z,w}: tuple, r: real) : tuple =
-    tuple(x*r, y*r, z*r, w*r)
+  tuple(x*r, y*r, z*r, w*r)
 
 fun divide ({x,y,z,w}: tuple, r: real) : tuple =
-    tuple(x/r, y/r, z/r, w/r)
+  tuple(x/r, y/r, z/r, w/r)
 
 fun divide ({x,y,z,w}: tuple, r: real) : tuple =
-    let val v = 1.0/r in tuple(x*v, y*v, z*v, w*v) end
+  let val v = 1.0/r in tuple(x*v, y*v, z*v, w*v) end
 
 fun mag ({x,y,z,w}: tuple) : real =
-    let val sq = Math.pow /> 2.0
-    in Math.sqrt(sq x + sq y + sq z + sq w) end
+  let val sq = Math.pow /> 2.0
+  in Math.sqrt(sq x + sq y + sq z + sq w) end
 
 fun normalize (t as {x,y,z,w}: tuple) : tuple =
-    let val m = 1.0 / mag t
-    in tuple(x * m, y * m, z * m, w * m) end
+  let val m = 1.0 / mag t
+  in tuple(x * m, y * m, z * m, w * m) end
 
 fun dot ({x=ax,y=ay,z=az,w=aw}: tuple,
          {x=bx,y=by,z=bz,w=bw}: tuple) : real =
-    ax * bx + ay * by + az * bz + aw * bw
+  ax * bx + ay * by + az * bz + aw * bw
 
 fun xprod ({x=ax,y=ay,z=az,...}: tuple,
            {x=bx,y=by,z=bz,...}: tuple) : tuple =
-    vec(ay * bz - az * by,
-        az * bx - ax * bz,
-        ax * by - ay * bx)
+  vec(ay * bz - az * by,
+      az * bx - ax * bz,
+      ax * by - ay * bx)
 
 fun tupleEq (t: tuple, u: tuple) : bool =
-    Real.==(#x t,# x u) andalso
-    Real.==(#y t,# y u) andalso
-    Real.==(#z t,# z u) andalso
-    Real.==(#w t,# w u)
+  Real.==(#x t,# x u) andalso
+  Real.==(#y t,# y u) andalso
+  Real.==(#z t,# z u) andalso
+  Real.==(#w t,# w u)
 
 fun tupleToString ({x,y,z,w}: tuple) =
-    let val r = Real.toString
-    in "("^r x^", "^r y^", "^r z^", "^r w^")"
-    end
+  let val r = Real.toString
+  in "("^r x^", "^r y^", "^r z^", "^r w^")"
+  end
 
 fun isVector ({w, ...}:tuple) = Real.==(w,0.0)
 fun isPoint ({w, ...}:tuple) = Real.==(w,1.0)
@@ -62,19 +65,19 @@ type color = {r:real, g: real, b: real}
 fun color(r,g,b) = {r=r,g=g,b=b}
 
 fun colorAdd (c1: color, c2: color) : color =
-  color(#r c1 + #r c2
-       ,#g c1 + #g c2
-       ,#b c1 + #b c2)
+  color( #r c1 + #r c2
+       , #g c1 + #g c2
+       , #b c1 + #b c2)
 
 fun colorSub (c1: color, c2: color) : color =
-  color(#r c1 - #r c2
-       ,#g c1 - #g c2
-       ,#b c1 - #b c2)
+  color( #r c1 - #r c2
+       , #g c1 - #g c2
+       , #b c1 - #b c2)
 
 fun colorMul (c1: color, c2: color) : color =
-  color(#r c1 * #r c2
-       ,#g c1 * #g c2
-       ,#b c1 * #b c2)
+  color( #r c1 * #r c2
+       , #g c1 * #g c2
+       , #b c1 * #b c2)
 
 fun colorEq (t: color, u: color) : bool =
   let val s = Real.toString in
@@ -83,9 +86,9 @@ fun colorEq (t: color, u: color) : bool =
     (s \> #b t) = (s \> #b u) end
 
 fun colorToString ({r,g,b}: color) =
-    let val s = Real.toString
-    in "("^ s r ^", "^ s g ^", " ^s b ^")"
-    end
+  let val s = Real.toString
+  in "("^ s r ^", "^ s g ^", " ^s b ^")"
+  end
 
 fun colorToPPM ({r,g,b} : color) : string  =
   let fun r2s r = Real.max(0.0, Real.min(255.0, r * 255.0))
@@ -104,10 +107,8 @@ val height = Array2.nRows
 
 fun writePixel (canvas: canvas, x: int, y: int, c: color) : canvas =
   (Array2.update(canvas, y, x, c)
-   handle Subscript => ( TextIO.output(TextIO.stdErr,
-                                       "writePixel out of bounds: "
-                                       ^ PolyML.makestring (x,y) ^ "\n")
-                       ; TextIO.flushOut TextIO.stdErr)
+   handle Subscript => printErr("writePixel out of bounds: "
+                                ^ PolyML.makestring (x,y))
   ; canvas)
 
 fun pixelAt (canvas: canvas, x: int, y: int) : color =
@@ -122,8 +123,8 @@ fun split n l = let
 in split0 n l [] end;
 
 fun chunksOf n [] = []
-  | chunksOf n l = let val (bef,aft) = split n l
-                   in bef :: chunksOf n aft end;
+  | chunksOf n l = let val (ante,post) = split n l
+                   in ante :: chunksOf n post end;
 
 fun toPPM (canvas: canvas) : string list =
   let val i2s = Int.toString
