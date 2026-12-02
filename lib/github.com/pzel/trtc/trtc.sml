@@ -4,6 +4,9 @@ fun printErr s = ( TextIO.output(TextIO.stdErr, s^"\n")
 val i2s = Int.toString;
 val EPSILON = 0.000001;
 
+fun =` (r1: real, r2: real) : bool = abs(r1-r2) < EPSILON;
+infix 3 =`
+
 type tuple = {x:real, y: real, z: real, w: real}
 type vec = tuple
 type point = tuple
@@ -51,10 +54,10 @@ fun xprod ({x=ax,y=ay,z=az,...}: tuple,
       ax * by - ay * bx)
 
 fun tupleEq (t: tuple, u: tuple) : bool =
-  Real.==(#x t,# x u) andalso
-  Real.==(#y t,# y u) andalso
-  Real.==(#z t,# z u) andalso
-  Real.==(#w t,# w u)
+  #x t =` #x u andalso
+  #y t =` #y u andalso
+  #z t =` #z u andalso
+  #w t =` #w u
 
 fun tupleToString ({x,y,z,w}: tuple) =
   let val r = Real.toString
@@ -83,10 +86,9 @@ fun colorMul (c1: color, c2: color) : color =
        , #b c1 * #b c2)
 
 fun colorEq (t: color, u: color) : bool =
-  let val s = Real.toString in
-    (s \> #r t) = (s \> #r u) andalso
-    (s \> #g t) = (s \> #g u) andalso
-    (s \> #b t) = (s \> #b u) end
+    #r t =` #r u andalso
+    #g t =` #g u andalso
+    #b t =` #b u
 
 fun colorToString ({r,g,b}: color) =
   let val s = Real.toString
@@ -103,41 +105,39 @@ fun colorToPPM ({r,g,b} : color) : string  =
 
 type matrix = real Array2.array
 
-val matrix = Array2.fromList;
+val matrix = Array2.fromList
+
+fun tab (r,c,f) = Array2.tabulate Array2.RowMajor (r,c,f)
 
 fun get (m: matrix) (row, col) = Array2.sub(m, row, col);
 
 fun matrixEq (m: matrix, n: matrix) =
   Array2.foldi
     Array2.RowMajor
-    (fn (r,c,el,acc) => acc andalso abs(Array2.sub(n, r,c) - el) < EPSILON)
+    (fn (r,c,el,acc) => acc andalso Array2.sub(n, r,c) =` el)
     true
     {base=m, col=0, row=0, ncols=NONE, nrows=NONE};
 
-fun mmul (a: matrix, b: matrix) : matrix =
-  let val m = get a
-      val n = get b
-      val rows = Array2.nRows b
-      fun idxs 2 = [0,1]
-         |idxs 3 = [0,1,2]
-         |idxs 4 = [0,1,2,3]
-         |idxs n = raise Fail ("MMUL SIZE: "^i2s n)
-      fun c (row,col) = foldl (fn(i,s)=>s+m(row,i)*n(i,col)) 0.0 (idxs rows)
-  in
-    Array2.tabulate Array2.RowMajor
-                    (rows, Array2.nCols b, c)
-  end
+fun mmul (a: matrix, b: matrix) : matrix = let
+  val m = get a
+  val n = get b
+  val rows = Array2.nRows b
+  fun idxs 2 = [0,1]
+     |idxs 3 = [0,1,2]
+     |idxs 4 = [0,1,2,3]
+     |idxs n = raise Fail ("MMUL SIZE: "^i2s n)
+  fun c (row,col) = foldl (fn(i,s)=>s+m(row,i)*n(i,col)) 0.0 (idxs rows)
+in tab (rows, Array2.nCols b, c) end
 
 fun mvmul (m1: matrix, v: tuple) : tuple = let
-  val  m2 = matrix[[#x v]
-                  ,[#y v]
-                  ,[#z v]
-                  ,[#w v]]
-  val res = mmul(m1, m2)
-  val r = get res
-in tuple(r (0,0), r (1,0), r (2,0), r (3,0)) end
+  val r = get \> mmul(m1, matrix[[#x v],[#y v],[#z v],[#w v]])
+in tuple(r (0,0),r (1,0),r (2,0),r (3,0)) end
 
-val idMatrix : matrix = 
+fun transpose (m: matrix) : matrix =
+  tab (Array2.nCols m, Array2.nRows m,
+       fn(row, col) => get m (col, row))
+
+val idMatrix : matrix =
   matrix[[1.0, 0.0, 0.0, 0.0]
         ,[0.0, 1.0, 0.0, 0.0]
         ,[0.0, 0.0, 1.0, 0.0]

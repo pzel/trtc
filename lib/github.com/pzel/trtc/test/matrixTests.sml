@@ -63,6 +63,29 @@ val _ = Assert.addTests "matrix operations" [
                         ,[0.0, 0.0, 0.0, 1.0]]
         in mmul(m,idMatrix) =||= m
         end)
+   ,It "matrix transposition"
+       (fn()=> let
+          val m = matrix[[0.0, 9.0, 3.0, 0.0]
+                        ,[9.0, 8.0, 0.0, 8.0]
+                        ,[1.0, 8.0, 5.0, 3.0]
+                        ,[0.0, 0.0, 5.0, 8.0]]
+        in transpose(m) =||= matrix[[0.0, 9.0, 1.0, 0.0]
+                                   ,[9.0, 8.0, 8.0, 0.0]
+                                   ,[3.0, 0.0, 5.0, 5.0]
+                                   ,[0.0, 8.0, 3.0, 8.0]]
+        end)
+   ,It "matrix transposition handles uneven dimensions"
+       (fn()=> let
+          val m = matrix[[0.0, 9.0, 3.0, 0.0]
+                        ,[9.0, 8.0, 0.0, 8.0]
+                        ,[1.0, 8.0, 5.0, 3.0]]
 
+        in transpose(m) =||= matrix[[0.0, 9.0, 1.0]
+                                   ,[9.0, 8.0, 8.0]
+                                   ,[3.0, 0.0, 5.0]
+                                   ,[0.0, 8.0, 3.0]]
+        end)
+   ,It "transponsing idMatrix gives idMatrix"
+       (fn()=> transpose idMatrix  =||= idMatrix)
   ]
 end
