@@ -4,7 +4,7 @@ local
                 ,[9.0,10.0,11.0,12.0]
                 ,[13.5,14.5,15.5,16.5]]
 in
-val _ = Assert.addTests "matrix tests" [
+val _ = Assert.addTests "matrix operations" [
     T(fn()=> get m (0,0) =~= 1.0)
    ,T(fn()=> get m (0,3) =~= 4.0)
    ,T(fn()=> get m (3,2) =~= 15.5)
@@ -54,6 +54,14 @@ val _ = Assert.addTests "matrix tests" [
                         ,[0.0, 0.0, 0.0, 1.0]]
           val v = tuple(1.0, 2.0, 3.0, 1.0)
         in mvmul(m,v) =@= tuple(18.0, 24.0, 33.0, 1.0)
+        end)
+   ,It "has 4x4 identity matrix"
+       (fn()=> let
+          val m = matrix[[1.0, 2.0, 3.0, 4.0]
+                        ,[2.0, 4.0, 4.0, 2.0]
+                        ,[8.0, 6.0, 4.0, 1.0]
+                        ,[0.0, 0.0, 0.0, 1.0]]
+        in mmul(m,idMatrix) =||= m
         end)
 
   ]

@@ -137,6 +137,11 @@ fun mvmul (m1: matrix, v: tuple) : tuple = let
   val r = get res
 in tuple(r (0,0), r (1,0), r (2,0), r (3,0)) end
 
+val idMatrix : matrix = 
+  matrix[[1.0, 0.0, 0.0, 0.0]
+        ,[0.0, 1.0, 0.0, 0.0]
+        ,[0.0, 0.0, 1.0, 0.0]
+        ,[0.0, 0.0, 0.0, 1.0]]
 
 type canvas = color Array2.array
 
