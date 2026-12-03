@@ -98,10 +98,9 @@ fun colorToString ({r,g,b}: color) =
 fun colorToPPM ({r,g,b} : color) : string  =
   let fun r2s r = Real.max(0.0, Real.min(255.0, r * 255.0))
                   >| Real.round
-                  >| Int.toString
+                  >| i2s
   in r2s r ^" "^ r2s g ^" "^ r2s b
   end
-
 
 type matrix = real Array2.array
 
@@ -119,9 +118,7 @@ fun matrixEq (m: matrix, n: matrix) =
     {base=m, col=0, row=0, ncols=NONE, nrows=NONE};
 
 fun mmul (a: matrix, b: matrix) : matrix = let
-  val m = get a
-  val n = get b
-  val rows = Array2.nRows b
+  val (m,n,rows) = (get a, get b, Array2.nRows b)
   fun idxs 2 = [0,1]
      |idxs 3 = [0,1,2]
      |idxs 4 = [0,1,2,3]
@@ -142,7 +139,7 @@ val idMatrix : matrix =
         ,[0.0, 1.0, 0.0, 0.0]
         ,[0.0, 0.0, 1.0, 0.0]
         ,[0.0, 0.0, 0.0, 1.0]]
-
+        
 type canvas = color Array2.array
 
 fun canvas (width: int, height: int) : canvas =
@@ -173,8 +170,7 @@ fun chunksOf n [] = []
                    in ante :: chunksOf n post end;
 
 fun toPPM (canvas: canvas) : string list =
-  let val i2s = Int.toString
-      fun r i = Array2.row (canvas, i)
+  let fun r i = Array2.row (canvas, i)
       val rows = List.tabulate(height canvas, r)
       val header = ["P3",
                     (i2s \> width canvas)
@@ -182,8 +178,8 @@ fun toPPM (canvas: canvas) : string list =
                     "255"]
       fun rowToS v =
         v2l v
-        >| (map colorToPPM)
-        >| (chunksOf 5)
+        >| map colorToPPM
+        >| chunksOf 5
         >| map (String.concatWith " ")
         >| String.concatWith "\n"
       val lines = map rowToS rows
@@ -196,5 +192,4 @@ fun writePPM (ppm: string list) : unit =
       val out = openOut "output.ppm"
       fun write s = (output(out, s) ; output(out, "\n"))
       val _ = List.app write ppm
-      val _ = closeOut out
-  in () end
+  in closeOut out end
