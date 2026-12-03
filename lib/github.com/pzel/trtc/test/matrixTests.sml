@@ -86,6 +86,8 @@ val _ = Assert.addTests "matrix operations" [
                                    ,[0.0, 8.0, 3.0]]
         end)
    ,It "transponsing idMatrix gives idMatrix"
-       (fn()=> transpose idMatrix  =||= idMatrix)
+       (fn()=> transpose idMatrix =||= idMatrix)
+   ,It "can make a determinant of a 2x2 matrix"
+       (fn()=> determinant\>matrix[[1.0,5.0],[~3.0,2.0]] =~= 17.0)
   ]
 end

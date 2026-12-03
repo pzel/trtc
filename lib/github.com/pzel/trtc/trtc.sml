@@ -139,7 +139,10 @@ val idMatrix : matrix =
         ,[0.0, 1.0, 0.0, 0.0]
         ,[0.0, 0.0, 1.0, 0.0]
         ,[0.0, 0.0, 0.0, 1.0]]
-        
+
+fun determinant (a : matrix) : real =
+  let val m = get a in m(0,0) * m(1,1) - m(0,1) * m(1,0) end
+
 type canvas = color Array2.array
 
 fun canvas (width: int, height: int) : canvas =
