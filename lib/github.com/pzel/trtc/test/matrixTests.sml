@@ -106,5 +106,13 @@ val _ = Assert.addTests "matrix operations" [
                                  ,[~8.0, 8.0, 6.0]
                                  ,[~7.0, ~1.0, 1.0]]
                end)
+   ,It "can take a minor"
+       (fn()=> let val m = matrix[[3.0, 5.0, 0.0]
+                                 ,[2.0, ~1.0, ~7.0]
+                                 ,[6.0, ~1.0, 5.0]]
+                   val b = submatrix(m, 1, 0)
+                   val d = determinant b
+                   val _ = true =?= d =` 25.0
+               in minor(m, 1, 0) =~= 25.0 end)
   ]
 end

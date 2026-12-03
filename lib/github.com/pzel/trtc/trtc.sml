@@ -151,6 +151,8 @@ fun submatrix (a: matrix, row: int, col: int) : matrix =
                              if r >= row then r+1 else r,
                              if c >= col then c+1 else c))
 
+val minor = determinant o submatrix
+
 type canvas = color Array2.array
 
 fun canvas (width: int, height: int) : canvas =
