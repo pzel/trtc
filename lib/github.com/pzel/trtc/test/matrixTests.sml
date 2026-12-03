@@ -89,5 +89,22 @@ val _ = Assert.addTests "matrix operations" [
        (fn()=> transpose idMatrix =||= idMatrix)
    ,It "can make a determinant of a 2x2 matrix"
        (fn()=> determinant\>matrix[[1.0,5.0],[~3.0,2.0]] =~= 17.0)
+   ,It "can take a submatrix of a 3x3 matrix"
+       (fn()=> let val a = matrix[[1.0, 5.0, 0.0]
+                                 ,[~3.0, 2.0, 7.0]
+                                 ,[0.0, 6.0, ~3.0]]
+               in submatrix(a, 0, 2) =||= matrix[[~3.0, 2.0]
+                                                ,[0.0, 6.0]]
+               end)
+   ,It "can take a submatrix of a 4x4 matrix"
+       (fn()=> let val a = matrix[[~6.0, 1.0, 1.0, 6.0]
+                                 ,[~8.0, 5.0, 8.0, 6.0]
+                                 ,[~1.0, 0.0, 8.0, 2.0]
+                                 ,[~7.0, 1.0, ~1.0, 1.0]]
+               in submatrix(a, 2, 1) =||=
+                           matrix[[~6.0, 1.0, 6.0]
+                                 ,[~8.0, 8.0, 6.0]
+                                 ,[~7.0, ~1.0, 1.0]]
+               end)
   ]
 end

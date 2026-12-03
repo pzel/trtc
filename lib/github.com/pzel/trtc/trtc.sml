@@ -105,6 +105,8 @@ fun colorToPPM ({r,g,b} : color) : string  =
 type matrix = real Array2.array
 
 val matrix = Array2.fromList
+val nCols = Array2.nCols
+val nRows = Array2.nRows
 
 fun tab (r,c,f) = Array2.tabulate Array2.RowMajor (r,c,f)
 
@@ -118,20 +120,20 @@ fun matrixEq (m: matrix, n: matrix) =
     {base=m, col=0, row=0, ncols=NONE, nrows=NONE};
 
 fun mmul (a: matrix, b: matrix) : matrix = let
-  val (m,n,rows) = (get a, get b, Array2.nRows b)
+  val (m,n,rows) = (get a, get b, nRows b)
   fun idxs 2 = [0,1]
      |idxs 3 = [0,1,2]
      |idxs 4 = [0,1,2,3]
      |idxs n = raise Fail ("MMUL SIZE: "^i2s n)
   fun c (row,col) = foldl (fn(i,s)=>s+m(row,i)*n(i,col)) 0.0 (idxs rows)
-in tab (rows, Array2.nCols b, c) end
+in tab (rows, nCols b, c) end
 
 fun mvmul (m1: matrix, v: tuple) : tuple = let
   val r = get \> mmul(m1, matrix[[#x v],[#y v],[#z v],[#w v]])
 in tuple(r (0,0),r (1,0),r (2,0),r (3,0)) end
 
 fun transpose (m: matrix) : matrix =
-  tab (Array2.nCols m, Array2.nRows m,
+  tab (nCols m, nRows m,
        fn(row, col) => get m (col, row))
 
 val idMatrix : matrix =
@@ -140,16 +142,22 @@ val idMatrix : matrix =
         ,[0.0, 0.0, 1.0, 0.0]
         ,[0.0, 0.0, 0.0, 1.0]]
 
-fun determinant (a : matrix) : real =
+fun determinant (a: matrix) : real =
   let val m = get a in m(0,0) * m(1,1) - m(0,1) * m(1,0) end
+
+fun submatrix (a: matrix, row: int, col: int) : matrix =
+  tab (nRows a -1, nCols a -1,
+       fn(r,c) => Array2.sub(a,
+                             if r >= row then r+1 else r,
+                             if c >= col then c+1 else c))
 
 type canvas = color Array2.array
 
 fun canvas (width: int, height: int) : canvas =
   Array2.array(height, width, color(0.0, 0.0, 0.0))
 
-val width = Array2.nCols
-val height = Array2.nRows
+val width = nCols
+val height = nRows
 
 fun writePixel (canvas: canvas, x: int, y: int, c: color) : canvas =
   (Array2.update(canvas, y, x, c)

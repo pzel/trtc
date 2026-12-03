@@ -20,7 +20,7 @@ clean:
 
 .PHONY: test
 test: bin/test
-	@if [ -n "$$f" ] ; then ./$< --filter "$$f"; \
+	@if [ -n "$$t" ] ; then ./$< --filter "$$t"; \
 	else ./$< ; fi
 
 bin:
