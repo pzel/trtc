@@ -7,4 +7,5 @@ tupleTests.sml
 colorTests.sml
 canvasTests.sml
 matrixTests.sml
+transformationTests.sml
 test.sml

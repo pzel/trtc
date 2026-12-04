@@ -7,7 +7,7 @@ val EPSILON = 0.00001;
 fun =` (r1: real, r2: real) : bool = abs(r1-r2) < EPSILON;
 infix 3 =`
 
-infix 7 |*|
+infix 7 |*| |*
 
 type tuple = {x:real, y: real, z: real, w: real}
 type vec = tuple
@@ -140,6 +140,8 @@ fun mvmul (m1: matrix, v: tuple) : tuple = let
   val r = get \> mmul(m1, matrix[[#x v],[#y v],[#z v],[#w v]])
 in tuple(r (0,0),r (1,0),r (2,0),r (3,0)) end
 
+fun op |* (a,b) = mvmul(a,b)
+
 fun transpose (m: matrix) : matrix =
   tab (nCols m, nRows m,
        fn(row, col) => get m (col, row))
@@ -182,6 +184,19 @@ fun inverse (m: matrix) : matrix =
        in tab (nCols m, nRows m,
             fn(row, col) =>  cofactor(m, col, row) / d)
        end
+
+fun translation (x, y, z) =
+  matrix[[1.0, 0.0, 0.0, x]
+        ,[0.0, 1.0, 0.0, y]
+        ,[0.0, 0.0, 1.0, z]
+        ,[0.0, 0.0, 0.0, 1.0]]
+
+fun scaling (x, y, z) =
+  matrix[[x, 0.0, 0.0, 0.0]
+        ,[0.0, y, 0.0, 0.0]
+        ,[0.0, 0.0, z, 0.0]
+        ,[0.0, 0.0, 0.0, 1.0]]
+
 
 type canvas = color Array2.array
 
