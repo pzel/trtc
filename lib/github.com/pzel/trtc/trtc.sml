@@ -149,7 +149,7 @@ fun submatrix (a: matrix, row: int, col: int) : matrix =
                              if c >= col then c+1 else c))
 
 fun determinant (a: matrix) : real = let
-  val m = get a 
+  val m = get a
 in
   if (nRows a, nCols a) = (2,2)
   then m(0,0) * m(1,1) - m(0,1) * m(1,0)
@@ -162,6 +162,9 @@ and cofactor (m: matrix, row: int, col: int) : real =
   if (row+col mod 2 = 1)
   then ~(minor(m,row,col))
   else minor(m,row,col);
+
+fun invertible (m: matrix) : bool =
+  not(determinant m =` 0.0);
 
 type canvas = color Array2.array
 
