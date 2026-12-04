@@ -153,6 +153,11 @@ fun submatrix (a: matrix, row: int, col: int) : matrix =
 
 val minor = determinant o submatrix
 
+fun cofactor (m: matrix, row: int, col: int) : real =
+  if (row+col mod 2 = 1)
+  then ~(minor(m,row,col))
+  else minor(m,row,col)
+
 type canvas = color Array2.array
 
 fun canvas (width: int, height: int) : canvas =

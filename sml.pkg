@@ -2,5 +2,5 @@ package github.com/pzel/trtc
 
 require {
   github.com/pzel/sml-prelude 0.8.3 #0c22bffbb168422e1917205cfc7bbea7fdcb186a
-  github.com/pzel/assert 0.14.0 #c36cb7ab837818f8c06a1d58fb5df92a3145636d
+  github.com/pzel/assert 0.15.0 #6ed159ecbedf98612c665a6d3ad6aa28cf34d47a
 }

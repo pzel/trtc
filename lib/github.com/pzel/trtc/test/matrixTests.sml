@@ -111,8 +111,18 @@ val _ = Assert.addTests "matrix operations" [
                                  ,[2.0, ~1.0, ~7.0]
                                  ,[6.0, ~1.0, 5.0]]
                    val b = submatrix(m, 1, 0)
-                   val d = determinant b
-                   val _ = true =?= d =` 25.0
-               in minor(m, 1, 0) =~= 25.0 end)
+               in all[fn() => determinant b =~= 25.0
+                     ,fn() => minor(m, 1, 0) =~= 25.0]
+               end)
+   ,It "calculates a cofactor of a 3x3 matrix"
+       (fn()=> let val m = matrix[[3.0, 5.0, 0.0]
+                                 ,[2.0, ~1.0, ~7.0]
+                                 ,[6.0, ~1.0, 5.0]]
+               in all[fn()=> minor(m,0,0) =~= ~12.0
+                     ,fn()=> cofactor(m,0,0) =~= ~12.0
+                     ,fn()=> minor(m,1,0) =~= 25.0
+                     ,fn()=> cofactor(m,1,0) =~= ~25.0]
+               end)
+
   ]
 end
