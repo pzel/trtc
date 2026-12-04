@@ -31,7 +31,7 @@ val _ = Assert.addTests "matrix operations" [
                               ,[3, 2, 1, ~1]
                               ,[4, 3, 6, 5]
                               ,[1, 2, 7, 8]]
-               in mmul(m1,m2) =||= mk[
+               in m1 |*| m2 =||= mk[
                    [20, 22, 50, 48]
                  , [44, 54, 114, 108]
                  , [40, 58, 110, 102]
@@ -44,7 +44,7 @@ val _ = Assert.addTests "matrix operations" [
                    val m2 = mk[[~2, 1, 2]
                               ,[3, 2, 1]
                               ,[4, 3, 6]]
-               in mmul(m1,m2) =||= mk[
+               in m1 |*| m2 =||= mk[
                    [16, 14, 22]
                  , [36, 38, 58]
                  , [34, 46, 68]] end)
@@ -114,8 +114,8 @@ val _ = Assert.addTests "matrix operations" [
                              ,[2, ~1, ~7]
                              ,[6, ~1, 5]]
                    val b = submatrix(m, 1, 0)
-               in all[fn() => determinant b =~= 25.0
-                     ,fn() => minor(m, 1, 0) =~= 25.0]
+               in all[fn()=> determinant b =~= 25.0
+                     ,fn()=> minor(m, 1, 0) =~= 25.0]
                end)
    ,It "calculates a cofactor of a 3x3 matrix"
        (fn()=> let val m = mk[[3, 5, 0]
@@ -147,17 +147,54 @@ val _ = Assert.addTests "matrix operations" [
                      ,fn()=> determinant(m) =~= ~4071.0]
                end)
    ,It "can tell if a matrix is invertible"
-       (fn() => (invertible(mk[[6, 4, 4, 4]
-                              ,[5, 5, 7, 6]
-                              ,[4, ~9, 3, ~7]
-                              ,[9, 1, 7, ~6]]) === true)
-                  PolyML.makestring)
+       (fn()=> (invertible(mk[[6, 4, 4, 4]
+                             ,[5, 5, 7, 6]
+                             ,[4, ~9, 3, ~7]
+                             ,[9, 1, 7, ~6]]) === true)
+                 PolyML.makestring)
    ,It "can tell if a matrix is not invertible"
-       (fn() => (invertible(mk[[~4, 2, ~2, ~3]
-                              ,[9, 6, 2, 6]
-                              ,[0, ~5, 1, ~5]
-                              ,[0, 0, 0, 0]]) === false)
-                  PolyML.makestring)
-
+       (fn()=> (invertible(mk[[~4, 2, ~2, ~3]
+                             ,[9, 6, 2, 6]
+                             ,[0, ~5, 1, ~5]
+                             ,[0, 0, 0, 0]]) === false)
+                 PolyML.makestring)
+   ,It "can calculate the inverse of a matrix (1)"
+       (fn()=> let val a = mk[[~5, 2, 6, ~8]
+                             ,[1, ~5, 1, 8]
+                             ,[7, 7, ~6, ~7]
+                             ,[1, ~3, 7, 4]]
+                   val b = inverse a
+               in all[fn()=> determinant a =~= 532.0
+                     ,fn()=> cofactor(a,2,3) =~= ~160.0
+                     ,fn()=> get b(3,2) =~= ~160.0/532.0
+                     ,fn()=> cofactor(a,3,2) =~= 105.0
+                     ,fn()=> get b(2,3) =~= 105.0/532.0
+                     ,fn()=> b =||=
+                               matrix[
+                              [0.218045, 0.451127, 0.240601, ~0.0451127]
+                             ,[~0.808270, ~1.45676, ~0.443609, 0.520676]
+                             ,[~0.0789473, ~0.223684, ~0.0526315, 0.197368]
+                             ,[~0.52255, ~0.813909, ~0.300751, 0.306390]]] end)
+   ,It "can calculate the inverse of a matrix (2)"
+       (fn()=> let val a = mk[[8, ~5, 9, 2]
+                             ,[7, 5, 6, 1]
+                             ,[~6, 0, 9, 6]
+                             ,[~3, 0, ~9, ~4]]
+               in inverse a =||=
+                          matrix[[~0.15385, ~0.15385, ~0.28205, ~0.53846]
+                                ,[~0.07692, 0.12308, 0.02564, 0.03077]
+                                ,[0.35897, 0.35897, 0.43590, 0.92308]
+                                ,[~0.69231, ~0.69231, ~0.76923, ~1.92308]] end)
+   ,It "can multiply a product by its inverse"
+       (fn()=> let val a = mk[[3, ~9, 7, 3]
+                             ,[3, ~8, 2, ~9]
+                             ,[~4, 4, 4, 1]
+                             ,[~6, 5, ~1, 1]]
+                   val b = mk[[8, 2, 2, 2]
+                             ,[3, ~1, 7, 0]
+                             ,[7, 0, 5, 4]
+                             ,[6, ~2, 0, 5]]
+                   val c = a |*| b
+               in a =||= c |*| inverse b end)
   ]
 end

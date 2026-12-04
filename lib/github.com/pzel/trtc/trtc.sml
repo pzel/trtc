@@ -2,10 +2,12 @@ fun printErr s = ( TextIO.output(TextIO.stdErr, s^"\n")
                  ; TextIO.flushOut TextIO.stdErr)
 
 val i2s = Int.toString;
-val EPSILON = 0.000001;
+val EPSILON = 0.00001;
 
 fun =` (r1: real, r2: real) : bool = abs(r1-r2) < EPSILON;
 infix 3 =`
+
+infix 7 |*|
 
 type tuple = {x:real, y: real, z: real, w: real}
 type vec = tuple
@@ -108,16 +110,20 @@ val matrix = Array2.fromList
 val nCols = Array2.nCols
 val nRows = Array2.nRows
 
+fun entire a = {base=a, col=0, row=0, ncols=NONE, nrows=NONE}
 fun tab (r,c,f) = Array2.tabulate Array2.RowMajor (r,c,f)
+fun modify a f = Array2.modifyi Array2.RowMajor f (entire a)
+
+(* traversal -> (int * int * 'a -> 'a) -> 'a ?.Array2.region -> unit *)
 
 fun get (m: matrix) (row, col) = Array2.sub(m, row, col);
 
 fun matrixEq (m: matrix, n: matrix) =
   Array2.foldi
     Array2.RowMajor
-    (fn (r,c,el,acc) => acc andalso Array2.sub(n, r,c) =` el)
+    (fn (r,c,el,acc) =>acc andalso Array2.sub(n, r,c) =` el)
     true
-    {base=m, col=0, row=0, ncols=NONE, nrows=NONE};
+    (entire m);
 
 fun mmul (a: matrix, b: matrix) : matrix = let
   val (m,n,rows) = (get a, get b, nRows b)
@@ -127,6 +133,8 @@ fun mmul (a: matrix, b: matrix) : matrix = let
      |idxs n = raise Fail ("MMUL SIZE: "^i2s n)
   fun c (row,col) = foldl (fn(i,s)=>s+m(row,i)*n(i,col)) 0.0 (idxs rows)
 in tab (rows, nCols b, c) end
+
+fun op |*| (a,b) = mmul(a,b)
 
 fun mvmul (m1: matrix, v: tuple) : tuple = let
   val r = get \> mmul(m1, matrix[[#x v],[#y v],[#z v],[#w v]])
@@ -149,22 +157,31 @@ fun submatrix (a: matrix, row: int, col: int) : matrix =
                              if c >= col then c+1 else c))
 
 fun determinant (a: matrix) : real = let
-  val m = get a
-in
-  if (nRows a, nCols a) = (2,2)
-  then m(0,0) * m(1,1) - m(0,1) * m(1,0)
-  else Vector.foldli (fn(col,el,acc) =>
-                         m(0, col) * cofactor(a, 0, col) + acc)
-                     0.0
-                     (Array2.row(a, 0)) end
+  val m = get a in
+  case (nRows a, nCols a)
+   of (1,1) => get a (0,0) (* n is the determinant of 1-d matrix [n] *)
+    | (2,2) => m(0,0) * m(1,1) - m(0,1) * m(1,0)
+    | (_,_) => Vector.foldli
+                 (fn(col,el,acc) => m(0, col) * cofactor(a, 0, col) + acc)
+                 0.0
+                 (Array2.row(a, 0)) end
 and minor (m,r,c) = determinant (submatrix(m,r,c))
 and cofactor (m: matrix, row: int, col: int) : real =
-  if (row+col mod 2 = 1)
+  if ((row+col) mod 2 = 1)
   then ~(minor(m,row,col))
   else minor(m,row,col);
 
 fun invertible (m: matrix) : bool =
   not(determinant m =` 0.0);
+
+fun inverse (m: matrix) : matrix =
+  if not (invertible m)
+  then raise Fail ("not invertible:"^PolyML.makestring m)
+             (* implicitly transpose *)
+  else let val d = determinant m
+       in tab (nCols m, nRows m,
+            fn(row, col) =>  cofactor(m, col, row) / d)
+       end
 
 type canvas = color Array2.array
 
