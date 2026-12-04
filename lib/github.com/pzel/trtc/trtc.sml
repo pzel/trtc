@@ -142,21 +142,26 @@ val idMatrix : matrix =
         ,[0.0, 0.0, 1.0, 0.0]
         ,[0.0, 0.0, 0.0, 1.0]]
 
-fun determinant (a: matrix) : real =
-  let val m = get a in m(0,0) * m(1,1) - m(0,1) * m(1,0) end
-
 fun submatrix (a: matrix, row: int, col: int) : matrix =
   tab (nRows a -1, nCols a -1,
        fn(r,c) => Array2.sub(a,
                              if r >= row then r+1 else r,
                              if c >= col then c+1 else c))
 
-val minor = determinant o submatrix
-
-fun cofactor (m: matrix, row: int, col: int) : real =
+fun determinant (a: matrix) : real = let
+  val m = get a 
+in
+  if (nRows a, nCols a) = (2,2)
+  then m(0,0) * m(1,1) - m(0,1) * m(1,0)
+  else Vector.foldli (fn(col,el,acc) =>
+                         m(0, col) * cofactor(a, 0, col) + acc)
+                     0.0
+                     (Array2.row(a, 0)) end
+and minor (m,r,c) = determinant (submatrix(m,r,c))
+and cofactor (m: matrix, row: int, col: int) : real =
   if (row+col mod 2 = 1)
   then ~(minor(m,row,col))
-  else minor(m,row,col)
+  else minor(m,row,col);
 
 type canvas = color Array2.array
 

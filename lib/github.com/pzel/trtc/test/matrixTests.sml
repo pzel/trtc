@@ -93,8 +93,9 @@ val _ = Assert.addTests "matrix operations" [
        (fn()=> let val a = matrix[[1.0, 5.0, 0.0]
                                  ,[~3.0, 2.0, 7.0]
                                  ,[0.0, 6.0, ~3.0]]
-               in submatrix(a, 0, 2) =||= matrix[[~3.0, 2.0]
-                                                ,[0.0, 6.0]]
+               in submatrix(a, 0, 2) =||=
+                           matrix[[~3.0, 2.0]
+                                 ,[0.0, 6.0]]
                end)
    ,It "can take a submatrix of a 4x4 matrix"
        (fn()=> let val a = matrix[[~6.0, 1.0, 1.0, 6.0]
@@ -122,6 +123,26 @@ val _ = Assert.addTests "matrix operations" [
                      ,fn()=> cofactor(m,0,0) =~= ~12.0
                      ,fn()=> minor(m,1,0) =~= 25.0
                      ,fn()=> cofactor(m,1,0) =~= ~25.0]
+               end)
+   ,It "calculates the determinant of a 3x3 matrix"
+       (fn()=> let val m = matrix[[1.0, 2.0, 6.0]
+                                 ,[~5.0, 8.0, ~4.0]
+                                 ,[2.0, 6.0, 4.0]]
+               in all[fn()=> cofactor(m, 0, 0) =~= 56.0
+                     ,fn()=> cofactor(m, 0, 1) =~= 12.0
+                     ,fn()=> cofactor(m, 0, 2) =~= ~46.0
+                     ,fn()=> determinant(m) =~= ~196.0]
+               end)
+   ,It "calculates the determinant of a 4x4 matrix"
+       (fn()=> let val m = matrix[[~2.0, ~8.0, 3.0, 5.0]
+                                 ,[~3.0, 1.0, 7.0, 3.0]
+                                 ,[1.0, 2.0, ~9.0, 6.0]
+                                 ,[~6.0, 7.0, 7.0, ~9.0]]
+               in all[fn()=> cofactor(m, 0, 0) =~= 690.0
+                     ,fn()=> cofactor(m, 0, 1) =~= 447.0
+                     ,fn()=> cofactor(m, 0, 2) =~= 210.0
+                     ,fn()=> cofactor(m, 0, 3) =~= 51.0
+                     ,fn()=> determinant(m) =~= ~4071.0]
                end)
 
   ]
