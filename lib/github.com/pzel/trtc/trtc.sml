@@ -197,6 +197,11 @@ fun scaling (x, y, z) =
         ,[0.0, 0.0, z, 0.0]
         ,[0.0, 0.0, 0.0, 1.0]]
 
+fun rotationX (x) =
+  matrix[[1.0, 0.0, 0.0, 0.0]
+        ,[0.0, Math.cos x, ~(Math.sin x), 0.0]
+        ,[0.0, Math.sin x, Math.cos x, 0.0]
+        ,[0.0, 0.0, 0.0, 1.0]]
 
 type canvas = color Array2.array
 

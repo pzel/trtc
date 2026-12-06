@@ -32,7 +32,16 @@ val _ = Assert.addTests "matrix transformations" [
    ,It "reflects a vector by a negative scaling param"
        (fn()=> let val t = scaling(~1.0, 1.0, 1.0)
                    val v = vec(~4.0, 6.0, 8.0)
-               in inverse t |* v =@= vec(4.0, 6.0, 8.0)
+               in t |* v =@= vec(4.0, 6.0, 8.0)
+               end)
+   ,It "rotates a point around the x axis"
+       (fn()=> let val p = point(0.0, 1.0, 0.0)
+                   val halfQuarter = rotationX(Math.pi / 4.0)
+                   val fullQuarter = rotationX(Math.pi / 2.0)
+                   val s = Math.sqrt(2.0)/2.0
+               in all[fn()=> halfQuarter |* p =@= point(0.0, s, s)
+                     ,fn()=> fullQuarter |*p =@= point(0.0, 0.0, 1.0)
+                     ] 
                end)
        ]
 end
