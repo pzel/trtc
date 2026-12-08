@@ -230,6 +230,8 @@ fun canvas (width: int, height: int) : canvas =
 
 val width = nCols
 val height = nRows
+fun widthR m = Real.fromInt \> nRows m
+fun heightR m = Real.fromInt \> nCols m
 
 fun writePixel (canvas: canvas, x: int, y: int, c: color) : canvas =
   (Array2.update(canvas, y, x, c)
