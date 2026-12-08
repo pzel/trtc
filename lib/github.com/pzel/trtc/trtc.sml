@@ -217,6 +217,11 @@ fun rotationZ (r) =
         ,[0.0, 0.0, 1.0, 0.0]
         ,[0.0, 0.0, 0.0, 1.0]]
 
+fun shearing(xy, xz, yx, yz, zx, zy) =
+  matrix[[1.0, xy, xz, 0.0]
+        ,[yx, 1.0, yz, 0.0]
+        ,[zx, zy, 1.0, 0.0]
+        ,[0.0, 0.0, 0.0, 1.0]]
 
 type canvas = color Array2.array
 
