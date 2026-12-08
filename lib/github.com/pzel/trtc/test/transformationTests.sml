@@ -40,8 +40,26 @@ val _ = Assert.addTests "matrix transformations" [
                    val fullQuarter = rotationX(Math.pi / 2.0)
                    val s = Math.sqrt(2.0)/2.0
                in all[fn()=> halfQuarter |* p =@= point(0.0, s, s)
-                     ,fn()=> fullQuarter |*p =@= point(0.0, 0.0, 1.0)
-                     ] 
+                     ,fn()=> fullQuarter |* p =@= point(0.0, 0.0, 1.0)
+                     ]
+               end)
+   ,It "rotates a point around the y axis"
+       (fn()=> let val p = point(0.0, 0.0, 1.0)
+                   val halfQuarter = rotationY(Math.pi / 4.0)
+                   val fullQuarter = rotationY(Math.pi / 2.0)
+                   val s = Math.sqrt(2.0)/2.0
+               in all[fn()=> halfQuarter |* p =@= point(s, 0.0, s)
+                     ,fn()=> fullQuarter |* p =@= point(1.0, 0.0, 0.0)
+                     ]
+               end)
+   ,It "rotates a point around the z axis"
+       (fn()=> let val p = point(0.0, 1.0, 0.0)
+                   val halfQuarter = rotationZ(Math.pi / 4.0)
+                   val fullQuarter = rotationZ(Math.pi / 2.0)
+                   val s = Math.sqrt(2.0)/2.0
+               in all[fn()=> halfQuarter |* p =@= point(~s, s, 0.0)
+                     ,fn()=> fullQuarter |* p =@= point(~1.0, 0.0, 0.0)
+                     ]
                end)
        ]
 end

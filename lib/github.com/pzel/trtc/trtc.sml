@@ -109,6 +109,8 @@ type matrix = real Array2.array
 val matrix = Array2.fromList
 val nCols = Array2.nCols
 val nRows = Array2.nRows
+val sin = Math.sin
+val cos = Math.cos
 
 fun entire a = {base=a, col=0, row=0, ncols=NONE, nrows=NONE}
 fun tab (r,c,f) = Array2.tabulate Array2.RowMajor (r,c,f)
@@ -197,11 +199,24 @@ fun scaling (x, y, z) =
         ,[0.0, 0.0, z, 0.0]
         ,[0.0, 0.0, 0.0, 1.0]]
 
-fun rotationX (x) =
+fun rotationX (r) =
   matrix[[1.0, 0.0, 0.0, 0.0]
-        ,[0.0, Math.cos x, ~(Math.sin x), 0.0]
-        ,[0.0, Math.sin x, Math.cos x, 0.0]
+        ,[0.0, cos r, ~(sin r), 0.0]
+        ,[0.0, sin r, cos r, 0.0]
         ,[0.0, 0.0, 0.0, 1.0]]
+
+fun rotationY (r) =
+  matrix[[cos r, 0.0, sin r, 0.0]
+        ,[0.0, 1.0, 0.0, 0.0]
+        ,[~(sin r), 0.0, cos r, 0.0]
+        ,[0.0, 0.0, 0.0, 1.0]]
+
+fun rotationZ (r) =
+  matrix[[cos r, ~(sin r), 0.0, 0.0]
+        ,[sin r, cos r, 0.0, 0.0]
+        ,[0.0, 0.0, 1.0, 0.0]
+        ,[0.0, 0.0, 0.0, 1.0]]
+
 
 type canvas = color Array2.array
 
