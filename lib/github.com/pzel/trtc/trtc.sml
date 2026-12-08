@@ -217,11 +217,16 @@ fun rotationZ (r) =
         ,[0.0, 0.0, 1.0, 0.0]
         ,[0.0, 0.0, 0.0, 1.0]]
 
-fun shearing(xy, xz, yx, yz, zx, zy) =
+fun shearing (xy, xz, yx, yz, zx, zy) =
   matrix[[1.0, xy, xz, 0.0]
         ,[yx, 1.0, yz, 0.0]
         ,[zx, zy, 1.0, 0.0]
         ,[0.0, 0.0, 0.0, 1.0]]
+
+type ray = {origin: tuple, direction: tuple}
+fun ray (origin, direction) : ray = {origin=origin, direction=direction}
+fun position (r: ray, t: real) : tuple = add(#origin r,
+                                             scale(#direction r, t))
 
 type canvas = color Array2.array
 

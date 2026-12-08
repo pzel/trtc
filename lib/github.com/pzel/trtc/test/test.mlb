@@ -8,4 +8,5 @@ colorTests.sml
 canvasTests.sml
 matrixTests.sml
 transformationTests.sml
+rayTests.sml
 test.sml

@@ -16,6 +16,6 @@ fun main () =
                                                      , white)
                                in newT end)
                   idMatrix
-                  (List.tabulate(12, id))
+                  (iota 12)
     in writePPM (toPPM canvas)
     end
