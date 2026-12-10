@@ -228,6 +228,24 @@ fun ray (origin, direction) : ray = {origin=origin, direction=direction}
 fun position (r: ray, t: real) : tuple = add(#origin r,
                                              scale(#direction r, t))
 
+type sphere = {id: int Array.array}
+fun sphere () = {id=Array.array(0,0)}
+
+fun intersect (s: sphere, {origin,direction}: ray) : real list = let
+  infix dot sub
+  val sphereToRay = origin sub (point(0.0, 0.0, 0.0))
+  val a = direction dot direction
+  val b = 2.0 * (direction dot sphereToRay)
+  val c = (sphereToRay dot sphereToRay) - 1.0
+  val discriminant = (b*b) - (4.0 * a * c)
+in if discriminant < 0.0
+   then []
+   else [(~b - Math.sqrt(discriminant)) / (2.0*a),
+         (~b + Math.sqrt(discriminant)) / (2.0*a)]
+end
+
+
+
 type canvas = color Array2.array
 
 fun canvas (width: int, height: int) : canvas =
