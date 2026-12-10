@@ -9,6 +9,9 @@ infix 3 =`
 
 infix 7 |*| |*
 
+type uniqueId = unit ref
+fun mkId () = ref ()
+
 type tuple = {x:real, y: real, z: real, w: real}
 type vec = tuple
 type point = tuple
@@ -228,8 +231,8 @@ fun ray (origin, direction) : ray = {origin=origin, direction=direction}
 fun position (r: ray, t: real) : tuple = add(#origin r,
                                              scale(#direction r, t))
 
-type sphere = {id: int Array.array}
-fun sphere () = {id=Array.array(0,0)}
+type sphere = {id: uniqueId}
+fun sphere () = {id=mkId()}
 
 fun intersect (s: sphere, {origin,direction}: ray) : real list = let
   infix dot sub
@@ -243,8 +246,6 @@ in if discriminant < 0.0
    else [(~b - Math.sqrt(discriminant)) / (2.0*a),
          (~b + Math.sqrt(discriminant)) / (2.0*a)]
 end
-
-
 
 type canvas = color Array2.array
 
