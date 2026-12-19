@@ -3,6 +3,7 @@ fun printErr s = ( TextIO.output(TextIO.stdErr, s^"\n")
 
 val i2s = Int.toString;
 val EPSILON = 0.00001;
+val sqrt = Math.sqrt;
 
 fun =` (r1: real, r2: real) : bool = abs(r1-r2) < EPSILON;
 infix 3 =`
@@ -42,7 +43,7 @@ fun divide ({x,y,z,w}: tuple, r: real) : tuple =
 
 fun mag ({x,y,z,w}: tuple) : real =
   let val sq = Math.pow /> 2.0
-  in Math.sqrt(sq x + sq y + sq z + sq w) end
+  in sqrt(sq x + sq y + sq z + sq w) end
 
 fun normalize (t as {x,y,z,w}: tuple) : tuple =
   let val m = 1.0 / mag t
@@ -243,8 +244,8 @@ fun intersect (s: sphere, {origin,direction}: ray) : real list = let
   val discriminant = (b*b) - (4.0 * a * c)
 in if discriminant < 0.0
    then []
-   else [(~b - Math.sqrt(discriminant)) / (2.0*a),
-         (~b + Math.sqrt(discriminant)) / (2.0*a)]
+   else [(~b - sqrt discriminant) / (2.0*a),
+         (~b + sqrt discriminant) / (2.0*a)]
 end
 
 type canvas = color Array2.array
