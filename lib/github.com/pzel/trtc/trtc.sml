@@ -255,6 +255,23 @@ in if discriminant < 0.0
         ,intersection((~b + sqrt discriminant) / (2.0*a), s)]
 end
 
+fun intersectionEq (i1: intersection, i2: intersection) : bool =
+  #t i1 =` #t i2 andalso #object i1 = #object i2
+
+fun intersectionToString (i: intersection) : string =
+  PolyML.makestring i
+
+fun hit ([] : intersection list) = NONE
+  | hit (i::is) = hit'(i,is)
+and hit' (i as {t,...}, []) = if t > 0.0 then SOME i else NONE
+  | hit' (i1 as {t=t1,...}, ((i2 as {t=t2,...})::rest)) =
+    if t2 < t1 andalso 0.0 < t2 then hit'(i2, rest)
+    else hit'(i1, rest)
+
+fun transform ({origin, direction}: ray, m: matrix) : ray =
+  ray(m |* origin,
+      m |* direction)
+
 type canvas = color Array2.array
 
 fun canvas (width: int, height: int) : canvas =
