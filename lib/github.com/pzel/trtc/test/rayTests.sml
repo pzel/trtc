@@ -21,8 +21,8 @@ val _ = Assert.addTests "ray tests" [
           val s = sphere()
           val xs = intersect(s, r)
         in all[fn()=> (length xs === 2) Int.toString
-              ,fn()=> hd xs =~= 4.0
-              ,fn()=> hd (tl xs) =~= 6.0] end)
+              ,fn()=> #t(hd xs) =~= 4.0
+              ,fn()=> #t(hd (tl xs)) =~= 6.0] end)
 
    ,It "intersects a sphere at a tangent"
        (fn()=> let
@@ -30,8 +30,8 @@ val _ = Assert.addTests "ray tests" [
           val s = sphere()
           val xs = intersect(s, r)
         in all[fn()=> (length xs === 2) Int.toString
-              ,fn()=> hd xs =~= 5.0
-              ,fn()=> hd (tl xs) =~= 5.0] end)
+              ,fn()=> #t(hd xs) =~= 5.0
+              ,fn()=> #t(hd (tl xs)) =~= 5.0] end)
 
    ,It "misses a sphere"
        (fn()=> let
@@ -46,16 +46,35 @@ val _ = Assert.addTests "ray tests" [
           val s = sphere()
           val xs = intersect(s, r)
         in all[fn()=> (length xs === 2) Int.toString
-              ,fn()=> hd xs =~= ~1.0
-              ,fn()=> hd (tl xs) =~= 1.0] end)
+              ,fn()=> #t(hd xs) =~= ~1.0
+              ,fn()=> #t(hd (tl xs)) =~= 1.0] end)
+
    ,It "a sphere is behind the ray"
        (fn()=> let
           val r = ray(point(0.0, 0.0, 5.0), vec(0.0, 0.0, 1.0))
           val s = sphere()
           val xs = intersect(s, r)
         in all[fn()=> (length xs === 2) Int.toString
-              ,fn()=> hd xs =~= ~6.0
-              ,fn()=> hd (tl xs) =~= ~4.0] end)
+              ,fn()=> #t(hd xs) =~= ~6.0
+              ,fn()=> #t(hd (tl xs)) =~= ~4.0] end)
 
+   ,It "an intersection encapsulates t and object"
+       (fn() => let
+          val s = sphere ()
+          val i = intersection (3.0, s)
+        in all[fn()=> #object i == s
+              ,fn()=> #t i =~= 3.0]
+        end)
 
-  ]
+   ,It "sets the object on the intersection"
+       (fn() => let
+          val r = ray(point(0.0, 0.0, ~5.0), vec(0.0, 0.0, 1.0))
+          val s = sphere ()
+          val xs = intersect (s, r)
+        in all[fn()=> (length xs === 2) Int.toString
+              ,fn()=> #object (hd xs) == s
+              ]
+        end)
+
+]
+

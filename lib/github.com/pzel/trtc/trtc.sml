@@ -21,6 +21,20 @@ fun tuple(x,y,z,w) = {x=x,y=y,z=z,w=w}
 fun point(x,y,z)   = {x=x,y=y,z=z,w=1.0}
 fun vec(x,y,z)     = {x=x,y=y,z=z,w=0.0}
 
+type ray = {origin: tuple, direction: tuple}
+fun ray (origin, direction) : ray = {origin=origin, direction=direction}
+
+type color = {r:real, g: real, b: real}
+fun color(r,g,b) = {r=r,g=g,b=b}
+
+type matrix = real Array2.array
+
+type sphere = {id: uniqueId}
+fun sphere () = {id=mkId()}
+
+type intersection = {t:real, object: sphere}
+fun intersection (r:real, s: sphere) : intersection = {t=r, object=s}
+
 fun add ({x=ax,y=ay,z=az,w=aw}: tuple,
          {x=bx,y=by,z=bz,w=bw}: tuple) : tuple =
   tuple(ax+bx, ay+by, az+bz, aw+bw)
@@ -73,8 +87,6 @@ fun tupleToString ({x,y,z,w}: tuple) =
 fun isVector ({w, ...}:tuple) = Real.==(w,0.0)
 fun isPoint ({w, ...}:tuple) = Real.==(w,1.0)
 
-type color = {r:real, g: real, b: real}
-fun color(r,g,b) = {r=r,g=g,b=b}
 
 fun colorAdd (c1: color, c2: color) : color =
   color( #r c1 + #r c2
@@ -108,7 +120,6 @@ fun colorToPPM ({r,g,b} : color) : string  =
   in r2s r ^" "^ r2s g ^" "^ r2s b
   end
 
-type matrix = real Array2.array
 
 val matrix = Array2.fromList
 val nCols = Array2.nCols
@@ -227,15 +238,11 @@ fun shearing (xy, xz, yx, yz, zx, zy) =
         ,[zx, zy, 1.0, 0.0]
         ,[0.0, 0.0, 0.0, 1.0]]
 
-type ray = {origin: tuple, direction: tuple}
-fun ray (origin, direction) : ray = {origin=origin, direction=direction}
+
 fun position (r: ray, t: real) : tuple = add(#origin r,
                                              scale(#direction r, t))
 
-type sphere = {id: uniqueId}
-fun sphere () = {id=mkId()}
-
-fun intersect (s: sphere, {origin,direction}: ray) : real list = let
+fun intersect (s: sphere, {origin,direction}: ray) : intersection list = let
   infix dot sub
   val sphereToRay = origin sub (point(0.0, 0.0, 0.0))
   val a = direction dot direction
@@ -244,8 +251,8 @@ fun intersect (s: sphere, {origin,direction}: ray) : real list = let
   val discriminant = (b*b) - (4.0 * a * c)
 in if discriminant < 0.0
    then []
-   else [(~b - sqrt discriminant) / (2.0*a),
-         (~b + sqrt discriminant) / (2.0*a)]
+   else [intersection((~b - sqrt discriminant) / (2.0*a), s)
+        ,intersection((~b + sqrt discriminant) / (2.0*a), s)]
 end
 
 type canvas = color Array2.array
