@@ -29,8 +29,7 @@ fun color(r,g,b) = {r=r,g=g,b=b}
 
 type matrix = real Array2.array
 
-type sphere = {id: uniqueId}
-fun sphere () = {id=mkId()}
+type sphere = {id: uniqueId, transform: matrix ref}
 
 type intersection = {t:real, object: sphere}
 fun intersection (r:real, s: sphere) : intersection = {t=r, object=s}
@@ -238,12 +237,20 @@ fun shearing (xy, xz, yx, yz, zx, zy) =
         ,[zx, zy, 1.0, 0.0]
         ,[0.0, 0.0, 0.0, 1.0]]
 
+fun sphere () = {id=mkId(), transform=ref idMatrix}
+fun setTransform (s: sphere, t: matrix) : unit = (#transform s) := t
 
 fun position (r: ray, t: real) : tuple = add(#origin r,
                                              scale(#direction r, t))
 
-fun intersect (s: sphere, {origin,direction}: ray) : intersection list = let
+fun transform ({origin, direction}: ray, m: matrix) : ray =
+  ray(m |* origin,
+      m |* direction)
+
+fun intersect (s: sphere, r: ray) : intersection list = let
   infix dot sub
+  val st = inverse \> ! (#transform s)
+  val {origin,direction} = transform(r, st)
   val sphereToRay = origin sub (point(0.0, 0.0, 0.0))
   val a = direction dot direction
   val b = 2.0 * (direction dot sphereToRay)
@@ -267,10 +274,6 @@ and hit' (i as {t,...}, []) = if t > 0.0 then SOME i else NONE
   | hit' (i1 as {t=t1,...}, ((i2 as {t=t2,...})::rest)) =
     if t2 < t1 andalso 0.0 < t2 then hit'(i2, rest)
     else hit'(i1, rest)
-
-fun transform ({origin, direction}: ray, m: matrix) : ray =
-  ray(m |* origin,
-      m |* direction)
 
 type canvas = color Array2.array
 
