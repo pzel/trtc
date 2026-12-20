@@ -35,6 +35,9 @@ bin/chapter2: $(shell find $(LIBDIR)) bin
 bin/chapter3: $(shell find $(LIBDIR)) bin
 	@$(C) -output $@ $(LIBDIR)/chapter3.mlb
 
+bin/chapter4: $(shell find $(LIBDIR)) bin
+	@$(C) -output $@ $(LIBDIR)/chapter4.mlb
+
 bin/test: $(shell find $(LIBDIR)) bin
 	@$(C) -output $@ $(LIBDIR)/test/test.mlb
 
