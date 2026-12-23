@@ -1,6 +1,7 @@
 fun printErr s = ( TextIO.output(TextIO.stdErr, s^"\n")
                  ; TextIO.flushOut TextIO.stdErr)
 
+fun iota n = List.tabulate(n, id)
 val i2s = Int.toString;
 val EPSILON = 0.00001;
 val sqrt = Math.sqrt;

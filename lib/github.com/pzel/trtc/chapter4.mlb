@@ -1,3 +1,4 @@
-$(SML_LIB)/basis/poly.mlb
+$(POLY)/poly.mlb
 trtc.mlb
 chapter4.sml
+call-main.sml
