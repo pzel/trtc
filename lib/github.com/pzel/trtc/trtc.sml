@@ -1,3 +1,13 @@
+(* compiler stuf *)
+val _ = PolyML.Compiler.languageExtensions := true;
+val _ = PolyML.Compiler.reportDiscardFunction := true;
+val _ = PolyML.Compiler.reportDiscardNonUnit := true;
+val _ = PolyML.Compiler.reportExhaustiveHandlers := false;
+val _ = PolyML.Compiler.reportUnreferencedIds := true;
+val _ = PolyML.Compiler.timing := true;
+val _ = PolyML.Compiler.allocationProfiling := true;
+
+
 fun printErr s = ( TextIO.output(TextIO.stdErr, s^"\n")
                  ; TextIO.flushOut TextIO.stdErr)
 
@@ -191,16 +201,15 @@ and cofactor (m: matrix, row: int, col: int) : real =
   else minor(m,row,col);
 
 fun invertible (m: matrix) : bool =
-  not(determinant m =` 0.0);
+  not (determinant m =` 0.0);
 
-fun inverse (m: matrix) : matrix =
-  if not (invertible m)
+fun inverse (m: matrix) : matrix = let
+  val d = determinant m
+in if d =` 0.0
   then raise Fail ("not invertible:"^PolyML.makestring m)
-             (* implicitly transpose *)
-  else let val d = determinant m
-       in tab (nCols m, nRows m,
+  else tab (nCols m, nRows m, (* implicitly transpose *)
             fn(row, col) =>  cofactor(m, col, row) / d)
-       end
+end
 
 fun translation (x, y, z) =
   matrix[[1.0, 0.0, 0.0, x]
@@ -268,12 +277,12 @@ fun intersectionEq (i1: intersection, i2: intersection) : bool =
 
 fun intersectionToString (i: intersection) : string =
   PolyML.makestring i
-
+(* O(n) *)
 fun hit ([] : intersection list) = NONE
   | hit (i::is) = hit'(i,is)
 and hit' (i as {t,...}, []) = if t > 0.0 then SOME i else NONE
   | hit' (i1 as {t=t1,...}, ((i2 as {t=t2,...})::rest)) =
-    if t2 < t1 andalso 0.0 < t2 then hit'(i2, rest)
+    if 0.0 < t2 andalso t2 < t1 then hit'(i2, rest)
     else hit'(i1, rest)
 
 type canvas = color Array2.array
